@@ -17,7 +17,7 @@
             <div class="menu-badge">PROTÓTIPO DE MOVIMENTO 3D</div>
             <h1 class="menu-title">BLADE<br>FLOW</h1>
             <p class="menu-subtitle">
-                Espada de uma mão • 12 golpes fluidos em sequência • 3 ataques especiais • Dummy de treino com HP infinito.
+                Katana de uma mão • 24 golpes fluidos em sequência • 3 ataques especiais • Sons de corte e impacto • Dummy com HP infinito.
             </p>
             <button id="btn-start" type="button">
                 <span>JOGAR</span>
@@ -33,6 +33,7 @@
         <div class="top-bar">
             <div class="top-group">
                 <button id="btn-menu" class="hud-chip" type="button">MENU</button>
+                <button id="btn-sound" class="hud-chip active" type="button" title="Ligar/Desligar som">SOM: ON</button>
             </div>
             <div class="top-group">
                 <button id="btn-slowmo" class="hud-chip" type="button" title="Alternar câmera lenta">1.0x</button>
@@ -40,7 +41,7 @@
             </div>
         </div>
 
-        <div id="move-pill">1. Corte Diagonal</div>
+        <div id="move-pill">1/24 • Saque Rápido</div>
 
         <div id="combo-box">
             <div class="combo-row">
@@ -87,7 +88,7 @@
             </button>
 
             <button id="btn-attack" class="action-btn" type="button" aria-label="Atacar">
-                <span id="atk-step">1/12</span>
+                <span id="atk-step">1/24</span>
                 <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M14.5 17.5L3 6V3h3l11.5 11.5"/>
                     <path d="M13 19l6-6"/>

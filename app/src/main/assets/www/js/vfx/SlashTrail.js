@@ -145,8 +145,8 @@ export class SlashTrail {
         for (let i = 0; i < count; i++) {
             const pt = this.points[i];
             const life = Math.max(0, 1 - pt.age / pt.maxAge);
-            const alphaTip = life * life * 0.92;
-            const alphaBase = life * life * 0.08;
+            const alphaTip = Math.pow(life, 1.35) * 0.96;
+            const alphaBase = Math.pow(life, 1.6) * 0.24;
 
             const vBase = i * 2;
             const vTip = vBase + 1;
@@ -162,17 +162,17 @@ export class SlashTrail {
             // Break ribbon cleanly between separate slashes by zeroing alpha on start seam
             const seamMult = pt.isBreak ? 0 : 1;
 
-            // Base vertex (soft translucent trailing color)
-            this.colors[vBase * 4] = pt.color.r;
-            this.colors[vBase * 4 + 1] = pt.color.g;
-            this.colors[vBase * 4 + 2] = pt.color.b;
-            this.colors[vBase * 4 + 3] = alphaBase * seamMult * 1.4;
+            // Base vertex (rich trailing blade aura)
+            this.colors[vBase * 4] = pt.color.r * 0.85;
+            this.colors[vBase * 4 + 1] = pt.color.g * 0.85;
+            this.colors[vBase * 4 + 2] = pt.color.b * 0.85;
+            this.colors[vBase * 4 + 3] = alphaBase * seamMult;
 
-            // Tip vertex (vivid saturated core with bright specular edge)
-            this.colors[vTip * 4] = Math.min(1, pt.color.r * 0.82 + 0.22);
-            this.colors[vTip * 4 + 1] = Math.min(1, pt.color.g * 0.82 + 0.22);
-            this.colors[vTip * 4 + 2] = Math.min(1, pt.color.b * 0.82 + 0.22);
-            this.colors[vTip * 4 + 3] = alphaTip * seamMult * 0.88;
+            // Tip vertex (vivid luminous cutting edge!)
+            this.colors[vTip * 4] = Math.min(1, pt.color.r * 0.92 + 0.14);
+            this.colors[vTip * 4 + 1] = Math.min(1, pt.color.g * 0.92 + 0.14);
+            this.colors[vTip * 4 + 2] = Math.min(1, pt.color.b * 0.92 + 0.14);
+            this.colors[vTip * 4 + 3] = alphaTip * seamMult;
         }
 
         this.geometry.attributes.position.needsUpdate = true;

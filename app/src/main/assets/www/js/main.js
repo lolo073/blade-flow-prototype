@@ -4,24 +4,25 @@ import { TrainingDummy } from './entities/TrainingDummy.js';
 import { Player } from './entities/Player.js';
 import { ParticleSystem } from './vfx/Particles.js';
 import { TouchControls } from './ui/TouchControls.js';
+import { SoundEngine } from './audio/SoundEngine.js';
 
 /**
- * Blade Flow — 3D Sword Movement & Combat Animation Prototype
- * Entry point uniting 3D viewport, Start Menu, third-person follow camera,
- * hitstop, floating damage numbers, combo display, and touch controls.
+ * Blade Flow — 3D Katana Movement & Combat Animation Prototype
  */
 class BladeFlowGame {
     constructor() {
         this.canvas = document.getElementById('game-canvas');
         this.isPlaying = false;
-        this.timeScale = 1.0; // 1.0x normal or 0.45x slow-mo for admiring sword animations!
+        this.timeScale = 1.0;
         this.hitstopTimer = 0;
         this.shakeAmp = 0;
         this.elapsed = 0;
 
-        // Third-person camera orbit (elevated behind player, showing full stickman cleanly!)
-        this.camYaw = 0;          // 0 = camera sits at +Z looking toward -Z (behind player facing dummy)
-        this.camPitch = 0.36;     // ~21 deg downward tilt: above & behind, not too high!
+        this.sound = new SoundEngine();
+
+        // Elevated behind-the-back third-person camera
+        this.camYaw = 0;
+        this.camPitch = 0.36;
         this.camDist = 6.9;
         this.camTarget = new THREE.Vector3(0, 1.15, -1.0);
         this.camPos = new THREE.Vector3(0, 3.6, 7.2);
@@ -68,13 +69,15 @@ class BladeFlowGame {
         this.particles = new ParticleSystem(this.scene);
         this.dummy = new TrainingDummy(this.scene, new THREE.Vector3(0, 0, -4.5));
 
-        this.player = new Player(this.scene, this.particles, {
-            onMoveStart: (move, nextComboIdx) => {
+        this.player = new Player(this.scene, this.particles, this.sound, {
+            onMoveStart: (move, displayNum, totalCombos) => {
                 this._showMoveBanner(move.name, move.isSpecial);
-                this._updateComboStepRing(move.isSpecial ? null : nextComboIdx);
+                if (!move.isSpecial && displayNum !== null) {
+                    this._updateComboStepRing(displayNum, totalCombos);
+                }
             },
-            onComboReset: () => {
-                this._updateComboStepRing(0);
+            onComboReset: (totalCombos) => {
+                this._updateComboStepRing(1, totalCombos);
             },
             onHit: (info) => {
                 this.hitstopTimer = Math.max(this.hitstopTimer, info.hitstop);
@@ -102,17 +105,29 @@ class BladeFlowGame {
             document.getElementById('cd-special-3'),
         ];
 
-        // Start button ("O menu é só para começar")
+        // Unlock Web Audio seamlessly on any first touch/click!
+        const unlockAudio = () => this.sound.unlock();
+        window.addEventListener('pointerdown', unlockAudio, { passive: true });
+        window.addEventListener('keydown', unlockAudio, { passive: true });
+
         document.getElementById('btn-start').addEventListener('click', () => {
+            this.sound.unlock();
+            this.sound.playFlourish();
             this.startGame();
         });
 
-        // Back-to-Menu button in HUD
         document.getElementById('btn-menu').addEventListener('click', () => {
             this.returnToMenu();
         });
 
-        // Slow-motion toggle (1.0x / 0.45x) so user can inspect every wrist flip & spin!
+        const soundBtn = document.getElementById('btn-sound');
+        soundBtn.addEventListener('click', () => {
+            this.sound.unlock();
+            const isMuted = this.sound.toggleMute();
+            soundBtn.textContent = isMuted ? 'SOM: OFF' : 'SOM: ON';
+            soundBtn.classList.toggle('active', !isMuted);
+        });
+
         const slowBtn = document.getElementById('btn-slowmo');
         slowBtn.addEventListener('click', () => {
             this.timeScale = this.timeScale < 0.9 ? 1.0 : 0.45;
@@ -120,7 +135,6 @@ class BladeFlowGame {
             slowBtn.classList.toggle('active', this.timeScale < 0.9);
         });
 
-        // Quick camera re-center behind player
         document.getElementById('btn-cam-reset').addEventListener('click', () => {
             this.camYaw = 0;
             this.camPitch = 0.36;
@@ -128,9 +142,11 @@ class BladeFlowGame {
 
         this.controls = new TouchControls({
             onAttack: () => {
+                this.sound.unlock();
                 if (this.isPlaying) this.player.requestAttack();
             },
             onSpecial: (idx) => {
+                this.sound.unlock();
                 if (this.isPlaying) this.player.requestSpecial(idx);
             },
             onCameraDrag: (dx, dy) => {
@@ -140,7 +156,7 @@ class BladeFlowGame {
             },
         });
 
-        // Expose clean debug/test hook for verification
+        this._updateComboStepRing(1, this.player.comboLength);
         window.__bladeFlow = this;
     }
 
@@ -159,7 +175,7 @@ class BladeFlowGame {
     _showMoveBanner(name, isSpecial) {
         this.movePill.textContent = name;
         this.movePill.classList.remove('special', 'pop');
-        void this.movePill.offsetWidth; // trigger CSS pop
+        void this.movePill.offsetWidth;
         if (isSpecial) this.movePill.classList.add('special');
         this.movePill.classList.add('visible', 'pop');
 
@@ -169,10 +185,8 @@ class BladeFlowGame {
         }, 1600);
     }
 
-    _updateComboStepRing(stepIndex) {
-        if (stepIndex === null) return;
-        const display = stepIndex === 0 ? '1/12' : `${stepIndex}/12`;
-        this.atkStepEl.textContent = display;
+    _updateComboStepRing(stepNum, total = 24) {
+        this.atkStepEl.textContent = `${stepNum}/${total}`;
     }
 
     _updateComboHud(comboCount, totalDamage) {
@@ -204,32 +218,29 @@ class BladeFlowGame {
 
     _updateCamera(dt) {
         if (!this.isPlaying) {
-            // Smooth hero orbit around the swordsman on the Start Menu
-            const angle = this.elapsed * 0.32 + 0.55;
+            const angle = this.elapsed * 0.30 + 0.55;
             const desiredPos = new THREE.Vector3(
                 this.player.position.x + Math.sin(angle) * 4.6,
-                2.05,
+                2.0,
                 this.player.position.z + Math.cos(angle) * 4.6
             );
             const desiredTarget = new THREE.Vector3(
-                this.player.position.x - 0.75,
-                1.18,
+                this.player.position.x - 0.72,
+                1.14,
                 this.player.position.z - 0.4
             );
             this.camPos.lerp(desiredPos, Math.min(1, dt * 4.5));
             this.camTarget.lerp(desiredTarget, Math.min(1, dt * 5.0));
         } else {
-            // Elevated behind-the-back third-person camera ("de cima e de trás, não tão alta")
             const horizDist = Math.cos(this.camPitch) * this.camDist;
             const vertHeight = Math.sin(this.camPitch) * this.camDist + 1.15;
 
             const desiredTarget = new THREE.Vector3(
                 this.player.position.x,
-                1.18 + (this.player.blender.current.hopY || 0) * 0.38,
+                1.16 + (this.player.blender.current.hopY || 0) * 0.35,
                 this.player.position.z
             );
 
-            // Slight forward bias toward the dummy when nearby so both fighter & target stay framed!
             const toDummyX = this.dummy.group.position.x - this.player.position.x;
             const toDummyZ = this.dummy.group.position.z - this.player.position.z;
             if (Math.hypot(toDummyX, toDummyZ) < 8.5) {
@@ -243,11 +254,11 @@ class BladeFlowGame {
                 desiredTarget.z + Math.cos(this.camYaw) * horizDist
             );
 
-            this.camTarget.lerp(desiredTarget, Math.min(1, dt * 11));
-            this.camPos.lerp(desiredPos, Math.min(1, dt * 9));
+            // Smooth critically-damped camera glide (zero abrupt jumps!)
+            this.camTarget.lerp(desiredTarget, Math.min(1, dt * 8.5));
+            this.camPos.lerp(desiredPos, Math.min(1, dt * 7.2));
         }
 
-        // Micro camera shake on sword impact
         let shakeX = 0;
         let shakeY = 0;
         if (this.shakeAmp > 0.002) {
@@ -285,11 +296,10 @@ class BladeFlowGame {
         const rawDt = Math.min(0.05, (now - this.lastFrameTime) / 1000);
         this.lastFrameTime = now;
 
-        // Crisp hitstop freeze-frame on sword impacts (only freezes simulation, keeps camera/VFX responsive)
         let simDt = rawDt * this.timeScale;
         if (this.hitstopTimer > 0) {
             this.hitstopTimer -= rawDt;
-            simDt *= 0.06; // subtle micro-crawl instead of jarring hard stall
+            simDt *= 0.08;
         }
 
         this.elapsed += simDt;

@@ -60,27 +60,27 @@ export function createNeutralPose() {
         //   rArmOut:   + raises arm OUTWARD to the right (-X), - crosses INWARD across chest (+X)
         //   rArmTwist: + supinates / rotates arm outward
         //   rElbow:    + bends forearm forward/upward (0 = straight, 1.8 = tight bend)
-        rArmPitch: 0.25,
-        rArmOut: 0.26,
-        rArmTwist: 0.1,
-        rElbow: 0.55,
-        rWristPitch: 0,       // + pitches blade tip forward/down, - pulls tip back/up
-        rWristYaw: 0,         // + sweeps blade inward (left)
-        rWristRoll: 0,        // rolls wrist/blade plane
+        rArmPitch: -0.14,
+        rArmOut: 0.24,
+        rArmTwist: 0.08,
+        rElbow: 0.26,
+        rWristPitch: 0.24,    // + pitches blade tip forward/down, - pulls tip back/up
+        rWristYaw: 0.06,      // + sweeps blade inward (left)
+        rWristRoll: 0.12,     // rolls wrist/blade plane
 
-        // Sword-in-hand micro-detail channels!
-        swordPitch: 1.25,     // Base blade angle relative to forearm (+ = pointing forward out of fist)
-        swordYaw: 0,
-        swordRoll: 0,
+        // Katana-in-hand micro-detail channels (held relaxed & lower at the right side!)
+        swordPitch: 1.56,     // Relaxed low-angled katana carry
+        swordYaw: -0.06,
+        swordRoll: 0.10,
         swordSpin: 0,         // Continuous finger-twirl spin around hilt grip axis (radians!)
         swordReverse: 0,      // 0 = standard forward grip, 1 = reverse/icepick grip (smooth 180° flip!)
         swordToss: 0,         // Brief micro-toss height off palm during stylish flourishes
 
         // Left arm (BALANCE / GUARD ARM, mounted at +X)
-        lArmPitch: 0.15,
-        lArmOut: 0.22,
-        lArmTwist: 0,
-        lElbow: 0.45,
+        lArmPitch: 0.16,
+        lArmOut: 0.20,
+        lArmTwist: -0.10,
+        lElbow: 0.44,
 
         // Legs (Left at +X, Right at -X)
         //   hipPitch: + lifts thigh FORWARD (+Z), - extends BACKWARD (-Z)
