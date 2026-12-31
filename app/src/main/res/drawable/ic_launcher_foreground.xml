@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Stylized glowing slash arc + sword silhouette -->
+    <path
+        android:strokeColor="#38BDF8"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:pathData="M24,74 C36,34 64,22 86,32" />
+    <path
+        android:fillColor="#F8FAFC"
+        android:pathData="M78,26 L44,62 L40,58 L74,22 Z" />
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M34,56 L50,72 L46,76 L30,60 Z" />
+    <path
+        android:fillColor="#94A3B8"
+        android:pathData="M38,66 L28,76 L32,80 L42,70 Z" />
+</vector>
